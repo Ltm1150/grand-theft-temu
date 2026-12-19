@@ -21,6 +21,51 @@ func _ready() -> void:
 	visual.material_override = material
 	add_child(visual)
 
+	var skin_material := StandardMaterial3D.new()
+	skin_material.albedo_color = Color(0.72, 0.49, 0.35)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.25
+	head_mesh.height = 0.5
+	head.mesh = head_mesh
+	head.position = Vector3(0.0, 1.82, 0.0)
+	head.material_override = skin_material
+	add_child(head)
+
+	var hair := MeshInstance3D.new()
+	var hair_mesh := SphereMesh.new()
+	hair_mesh.radius = 0.26
+	hair_mesh.height = 0.2
+	hair.mesh = hair_mesh
+	hair.position = Vector3(0.0, 2.0, 0.0)
+	var hair_material := StandardMaterial3D.new()
+	hair_material.albedo_color = Color(0.08, 0.055, 0.04)
+	hair.material_override = hair_material
+	add_child(hair)
+
+	var limb_material := StandardMaterial3D.new()
+	limb_material.albedo_color = Color(0.06, 0.22, 0.34)
+	for side in [-1.0, 1.0]:
+		var arm := MeshInstance3D.new()
+		var arm_mesh := CapsuleMesh.new()
+		arm_mesh.radius = 0.13
+		arm_mesh.height = 0.78
+		arm.mesh = arm_mesh
+		arm.position = Vector3(side * 0.48, 1.08, 0.0)
+		arm.rotation.z = side * -0.12
+		arm.material_override = limb_material
+		add_child(arm)
+		var leg := MeshInstance3D.new()
+		var leg_mesh := CapsuleMesh.new()
+		leg_mesh.radius = 0.16
+		leg_mesh.height = 0.8
+		leg.mesh = leg_mesh
+		leg.position = Vector3(side * 0.19, 0.35, 0.0)
+		var pants := StandardMaterial3D.new()
+		pants.albedo_color = Color(0.045, 0.07, 0.12)
+		leg.material_override = pants
+		add_child(leg)
+
 	var collision := CollisionShape3D.new()
 	var capsule_shape := CapsuleShape3D.new()
 	capsule_shape.radius = 0.4

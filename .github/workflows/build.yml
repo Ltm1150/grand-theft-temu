@@ -38,6 +38,7 @@ jobs:
           relative_project_path: ./
           presets_to_export: Android
           export_debug: true
+          verbose: true
           use_preset_export_path: true
 
       - name: Verify APK

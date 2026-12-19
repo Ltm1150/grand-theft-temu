@@ -12,12 +12,23 @@ var touch_move := Vector2.ZERO
 var held_buttons := {"forward": false, "back": false, "left": false, "right": false}
 var look_finger := -1
 var last_touch := Vector2.ZERO
+var cash := 500
+var wanted_level := 0
+var mission_active := false
+var mission_complete := false
+var mission_marker: MeshInstance3D
+var shop_cooldown := 0.0
+var weapon_equipped := false
+var game_info: Label
 
 func _ready() -> void:
 	_create_environment()
 	_create_city()
 	_create_player()
 	_create_car()
+	_create_shops()
+	_create_citizens()
+	_create_mission_marker()
 	_create_hud()
 
 func _create_environment() -> void:
@@ -165,8 +176,16 @@ func _create_hud() -> void:
 	_add_control_button("◀", Vector2(12.0, 62.0), Vector2(58.0, 58.0), "left", false)
 	_add_control_button("▼", Vector2(76.0, 62.0), Vector2(58.0, 58.0), "back", false)
 	_add_control_button("▶", Vector2(140.0, 62.0), Vector2(58.0, 58.0), "right", false)
-	_add_control_button("ACTIE / AUTO", Vector2(-190.0, -76.0), Vector2(170.0, 58.0), "interact", true)
-	_add_control_button("CAMERA", Vector2(-190.0, -10.0), Vector2(170.0, 48.0), "camera", true)
+	_add_control_button("ACTIE", Vector2(-150.0, -138.0), Vector2(132.0, 48.0), "interact", true)
+	_add_control_button("MISSIE", Vector2(-150.0, -84.0), Vector2(132.0, 44.0), "mission", true)
+	_add_control_button("WAPEN", Vector2(-150.0, -34.0), Vector2(132.0, 44.0), "weapon", true)
+	_add_control_button("CAMERA", Vector2(-150.0, 16.0), Vector2(132.0, 42.0), "camera", true)
+	game_info = Label.new()
+	game_info.position = Vector2(16.0, 100.0)
+	game_info.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+	game_info.add_theme_font_size_override("font_size", 15)
+	hud.add_child(game_info)
+	_update_game_info()
 
 func _add_control_button(caption: String, offset: Vector2, button_size: Vector2, action: String, right_side: bool) -> void:
 	var button := Button.new()
@@ -199,7 +218,12 @@ func _button_action(action: String, pressed: bool) -> void:
 	if not pressed:
 		return
 	if action == "interact":
-		_toggle_vehicle()
+		_interact_world()
+	elif action == "mission":
+		_start_or_finish_mission()
+	elif action == "weapon":
+		weapon_equipped = not weapon_equipped
+		game_info.text = "Arcade-uitrusting: " + ("uitgerust" if weapon_equipped else "opgeborgen")
 	elif action == "camera" and not driving:
 		player.call("toggle_camera")
 
@@ -235,7 +259,10 @@ func _toggle_vehicle() -> void:
 		car.set_physics_process(false)
 		status_label.text = "DOWNTOWN  |  TE VOET"
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	shop_cooldown = maxf(0.0, shop_cooldown - delta)
+	if mission_marker != null:
+		mission_marker.rotate_y(delta * 0.8)
 	if driving:
 		car.set_touch_input(touch_move)
 	else:
@@ -255,3 +282,119 @@ func _unhandled_input(event: InputEvent) -> void:
 			car.rotate_y(-drag_delta.x * 0.004)
 		else:
 			player.rotate_camera(-drag_delta.x * 0.004, -drag_delta.y * 0.003)
+
+
+func _create_shops() -> void:
+	var shop_data := [
+		{"pos": Vector3(-13.0, 0.0, -13.0), "name": "TEMU MART", "color": Color(0.08, 0.55, 0.82)},
+		{"pos": Vector3(13.0, 0.0, -13.0), "name": "AUTO CLUB", "color": Color(0.82, 0.28, 0.08)},
+		{"pos": Vector3(-13.0, 0.0, 13.0), "name": "24/7 SHOP", "color": Color(0.12, 0.62, 0.35)}
+	]
+	for item in shop_data:
+		var root := Node3D.new()
+		root.position = item["pos"]
+		add_child(root)
+		_add_box(root, Vector3(0.0, 2.2, 0.0), Vector3(9.0, 4.4, 6.0), Color(0.23, 0.27, 0.32), true)
+		_add_box(root, Vector3(0.0, 3.9, 3.08), Vector3(8.4, 0.65, 0.18), item["color"], false)
+		_add_box(root, Vector3(0.0, 1.35, 3.1), Vector3(2.3, 2.7, 0.16), Color(0.06, 0.18, 0.23), false)
+		var sign := Label3D.new()
+		sign.text = item["name"]
+		sign.position = Vector3(0.0, 3.0, 3.22)
+		sign.font_size = 48
+		sign.modulate = Color(0.9, 0.98, 1.0)
+		root.add_child(sign)
+
+func _create_citizens() -> void:
+	var citizen_colors := [Color(0.82, 0.48, 0.28), Color(0.2, 0.48, 0.82), Color(0.25, 0.68, 0.42), Color(0.65, 0.34, 0.72)]
+	for i in range(8):
+		var person := Node3D.new()
+		person.position = Vector3(-24.0 + float(i % 4) * 16.0, 0.0, -4.0 + float(i / 4) * 8.0)
+		add_child(person)
+		var torso := MeshInstance3D.new()
+		var body := CapsuleMesh.new()
+		body.radius = 0.32
+		body.height = 1.35
+		torso.mesh = body
+		torso.position.y = 1.0
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = citizen_colors[i % citizen_colors.size()]
+		torso.material_override = mat
+		person.add_child(torso)
+		var head := MeshInstance3D.new()
+		var head_mesh := SphereMesh.new()
+		head_mesh.radius = 0.24
+		head_mesh.height = 0.48
+		head.mesh = head_mesh
+		head.position.y = 1.82
+		var skin := StandardMaterial3D.new()
+		skin.albedo_color = Color(0.78, 0.57, 0.42)
+		head.material_override = skin
+		person.add_child(head)
+
+func _create_mission_marker() -> void:
+	mission_marker = MeshInstance3D.new()
+	var marker_mesh := CylinderMesh.new()
+	marker_mesh.top_radius = 0.9
+	marker_mesh.bottom_radius = 0.9
+	marker_mesh.height = 0.18
+	mission_marker.mesh = marker_mesh
+	mission_marker.position = Vector3(0.0, 0.18, -19.0)
+	var marker_mat := StandardMaterial3D.new()
+	marker_mat.albedo_color = Color(0.1, 0.85, 1.0)
+	marker_mat.emission_enabled = true
+	marker_mat.emission = Color(0.05, 0.5, 0.9)
+	mission_marker.material_override = marker_mat
+	add_child(mission_marker)
+	var marker_text := Label3D.new()
+	marker_text.text = "MISSIE"
+	marker_text.position = Vector3(0.0, 1.8, -19.0)
+	marker_text.font_size = 52
+	marker_text.modulate = Color(0.2, 0.9, 1.0)
+	add_child(marker_text)
+
+func _interact_world() -> void:
+	if not driving and player.global_position.distance_to(car.global_position) <= 5.0:
+		_toggle_vehicle()
+		return
+	if driving:
+		_toggle_vehicle()
+		return
+	var shop_positions := [Vector3(-13.0, 0.0, -13.0), Vector3(13.0, 0.0, -13.0), Vector3(-13.0, 0.0, 13.0)]
+	for shop_pos in shop_positions:
+		if player.global_position.distance_to(shop_pos + Vector3(0.0, 0.0, 3.0)) < 9.0:
+			if shop_cooldown > 0.0:
+				game_info.text = "Wacht even voordat je opnieuw handelt."
+				return
+			cash += 100
+			wanted_level = mini(5, wanted_level + 1)
+			shop_cooldown = 8.0
+			_update_game_info()
+			game_info.text = "FICTIEVE OVERVAL: +$100  |  Politie-alert +1"
+			return
+	game_info.text = "Ga dichter bij je auto, een winkel of de missie-marker staan."
+
+func _start_or_finish_mission() -> void:
+	if driving:
+		game_info.text = "Stap eerst uit om de missie te starten."
+		return
+	if player.global_position.distance_to(Vector3(0.0, 0.0, -19.0)) > 8.0:
+		game_info.text = "Volg de blauwe MISSIE-marker op het plein."
+		return
+	if not mission_active and not mission_complete:
+		mission_active = true
+		game_info.text = "MISSIE: breng het pakket naar de blauwe zone bij de auto!"
+	elif mission_active:
+		if player.global_position.distance_to(car.global_position) < 7.0:
+			mission_active = false
+			mission_complete = true
+			cash += 250
+			_update_game_info()
+			game_info.text = "MISSIE VOLTOOID! +$250"
+		else:
+			game_info.text = "Pakket bezorgen: ga naar je rode auto."
+	else:
+		game_info.text = "Nieuwe missies komen in de volgende update."
+
+func _update_game_info() -> void:
+	if game_info != null:
+		game_info.text = "GELD: $" + str(cash) + "   POLITIE: " + str(wanted_level) + "/5"

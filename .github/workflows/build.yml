@@ -68,7 +68,7 @@ jobs:
           from pathlib import Path
           p = Path("export_presets.cfg")
           s = p.read_text()
-          s = s.replace('package/keystore/debug="$GODOT_ANDROID_KEYSTORE_DEBUG_PATH"', 'package/keystore/debug="' + os.environ["GODOT_ANDROID_KEYSTORE_DEBUG_PATH"] + '"')
+          s = s.replace('keystore/debug="$GODOT_ANDROID_KEYSTORE_DEBUG_PATH"', 'keystore/debug="' + os.environ["GODOT_ANDROID_KEYSTORE_DEBUG_PATH"] + '"')
           p.write_text(s)
           PY
 

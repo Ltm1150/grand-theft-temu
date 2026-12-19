@@ -1,23 +1,25 @@
-# GRAND THEFT TEMU — Android prototype
+# GRAND THEFT TEMU
 
-A small original 3D open-world prototype made with Godot 4.3+ and GDScript. It is not GTA 6 and does not contain Rockstar assets.
+A small original 3D city-driving and exploration game prototype made with Godot 4.3 and GDScript.
 
-## Prototype features
-- Procedurally placed city blocks, roads, park and waterfront
-- Third-person character movement
-- A driveable car you can enter/exit when nearby
-- Touch movement buttons and swipe camera control
-- Keyboard controls for desktop testing (WASD, E)
+## Included
+- Procedurally generated city blocks and roads
+- Third-person player movement
+- A drivable car with enter/exit interaction
+- On-screen mobile movement and driving controls
+- Swipe camera control
+- Keyboard support for desktop testing (WASD)
 
-## Build
-Open this folder in Godot 4.3 or newer. Run `scenes/main.tscn`.
+## Run
+Open the project in Godot 4.3 and run the main scene: `scenes/main.tscn`.
 
-To make an Android APK, install the matching Godot export templates and Android SDK/JDK, configure an Android export preset in Godot, then export a debug APK. The project source is ready for that setup, but an APK is not included in this ZIP.
+## Android build
+The GitHub Actions workflow builds a debug APK for ARM64 Android devices. It creates a temporary debug signing key during the build and uploads the APK as an Actions artifact. The signing key is not stored in the repository.
 
-## Mobile controls
-- Use the on-screen arrows to move or steer.
-- Drag on the right side of the screen to rotate the camera.
-- Tap ACTIE / AUTO near the red car to enter or exit.
-- Tap CAMERA to switch between third-person and close/front camera.
+## Controls
+- Direction buttons: walk or steer
+- ACTIE / AUTO: enter or exit the red car when nearby
+- CAMERA: switch the player camera
+- Swipe on the right side: rotate the camera
 
-This is an early playable foundation. It does not yet include missions, pedestrians, traffic AI, interiors, save files, or a full GTA-scale map.
+This is an early prototype, not a finished large-scale open-world game. Missions, traffic, pedestrians, interiors and save files are not included yet.

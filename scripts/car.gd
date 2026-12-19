@@ -1,66 +1,124 @@
 extends CharacterBody3D
 
-const MAX_SPEED := 30.0
+var model_name := "SPORT"
+var paint_color := Color(0.72, 0.035, 0.025)
+var body_scale := 1.0
+var max_speed := 34.0
+var driveable := true
 const ACCELERATION := 17.0
 const BRAKING := 22.0
-
 var touch_input := Vector2.ZERO
 var current_speed := 0.0
 
 func _ready() -> void:
-	var body_mesh := MeshInstance3D.new()
-	var body := BoxMesh.new()
-	body.size = Vector3(2.1, 0.75, 4.1)
-	body_mesh.mesh = body
-	body_mesh.position.y = 0.8
+	var shell := MeshInstance3D.new()
+	var shell_mesh := BoxMesh.new()
+	shell_mesh.size = Vector3(2.0, 0.62, 4.0) * body_scale
+	shell.mesh = shell_mesh
+	shell.position.y = 0.72 * body_scale
 	var paint := StandardMaterial3D.new()
-	paint.albedo_color = Color(0.72, 0.12, 0.08)
-	paint.metallic = 0.45
-	paint.roughness = 0.32
-	body_mesh.material_override = paint
-	add_child(body_mesh)
+	paint.albedo_color = paint_color
+	paint.metallic = 0.68
+	paint.roughness = 0.24
+	shell.material_override = paint
+	add_child(shell)
+
+	var hood := MeshInstance3D.new()
+	var hood_mesh := BoxMesh.new()
+	hood_mesh.size = Vector3(1.82, 0.18, 1.28) * body_scale
+	hood.mesh = hood_mesh
+	hood.position = Vector3(0.0, 1.02, -1.18) * body_scale
+	hood.material_override = paint
+	add_child(hood)
 
 	var cabin_mesh := MeshInstance3D.new()
 	var cabin := BoxMesh.new()
-	cabin.size = Vector3(1.55, 0.62, 1.9)
+	cabin.size = Vector3(1.48, 0.62, 1.82) * body_scale
 	cabin_mesh.mesh = cabin
-	cabin_mesh.position = Vector3(0.0, 1.45, -0.1)
+	cabin_mesh.position = Vector3(0.0, 1.28, 0.0) * body_scale
 	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(0.035, 0.12, 0.18)
-	glass.metallic = 0.25
+	glass.albedo_color = Color(0.025, 0.075, 0.105)
+	glass.metallic = 0.45
+	glass.roughness = 0.12
 	cabin_mesh.material_override = glass
 	add_child(cabin_mesh)
 
-	var collision := CollisionShape3D.new()
-	var box_shape := BoxShape3D.new()
-	box_shape.size = Vector3(2.1, 1.5, 4.1)
-	collision.shape = box_shape
-	collision.position.y = 0.8
-	add_child(collision)
+	var roof := MeshInstance3D.new()
+	var roof_mesh := BoxMesh.new()
+	roof_mesh.size = Vector3(1.42, 0.12, 1.2) * body_scale
+	roof.mesh = roof_mesh
+	roof.position = Vector3(0.0, 1.62, 0.0) * body_scale
+	roof.material_override = paint
+	add_child(roof)
 
-	for x in [-1.12, 1.12]:
-		for z in [-1.35, 1.35]:
+	for side in [-1.0, 1.0]:
+		for z in [-1.42, 1.42]:
 			var wheel := MeshInstance3D.new()
 			var cylinder := CylinderMesh.new()
-			cylinder.top_radius = 0.38
-			cylinder.bottom_radius = 0.38
-			cylinder.height = 0.28
+			cylinder.top_radius = 0.39 * body_scale
+			cylinder.bottom_radius = 0.39 * body_scale
+			cylinder.height = 0.27 * body_scale
 			wheel.mesh = cylinder
 			wheel.rotation.z = PI / 2.0
-			wheel.position = Vector3(x, 0.4, z)
+			wheel.position = Vector3(side * 1.02, 0.42, z) * body_scale
 			var rubber := StandardMaterial3D.new()
-			rubber.albedo_color = Color(0.025, 0.025, 0.03)
+			rubber.albedo_color = Color(0.018, 0.02, 0.025)
 			wheel.material_override = rubber
 			add_child(wheel)
 
+			var rim := MeshInstance3D.new()
+			var rim_mesh := CylinderMesh.new()
+			rim_mesh.top_radius = 0.2 * body_scale
+			rim_mesh.bottom_radius = 0.2 * body_scale
+			rim_mesh.height = 0.285 * body_scale
+			rim.mesh = rim_mesh
+			rim.rotation.z = PI / 2.0
+			rim.position = Vector3(side * 1.035, 0.42, z) * body_scale
+			var metal := StandardMaterial3D.new()
+			metal.albedo_color = Color(0.62, 0.68, 0.73)
+			metal.metallic = 0.9
+			rim.material_override = metal
+			add_child(rim)
+
+	for x in [-0.67, 0.67]:
+		_add_lamp(Vector3(x, 0.78, -2.02) * body_scale, Color(0.78, 0.9, 1.0))
+		_add_lamp(Vector3(x, 0.78, 2.02) * body_scale, Color(0.95, 0.025, 0.015))
+
+	var bumper := MeshInstance3D.new()
+	var bumper_mesh := BoxMesh.new()
+	bumper_mesh.size = Vector3(1.92, 0.16, 0.16) * body_scale
+	bumper.mesh = bumper_mesh
+	bumper.position = Vector3(0.0, 0.48, -2.02) * body_scale
+	bumper.material_override = glass
+	add_child(bumper)
+
+	var collision := CollisionShape3D.new()
+	var box_shape := BoxShape3D.new()
+	box_shape.size = Vector3(2.1, 1.55, 4.15) * body_scale
+	collision.shape = box_shape
+	collision.position.y = 0.8 * body_scale
+	add_child(collision)
+
 	var camera := Camera3D.new()
-	camera.position = Vector3(0.0, 5.1, 8.5)
+	camera.position = Vector3(0.0, 5.1, 8.5) * body_scale
 	camera.look_at(Vector3(0.0, 0.8, 0.0))
 	camera.current = false
 	camera.name = "Camera3D"
 	add_child(camera)
-
 	set_physics_process(false)
+
+func _add_lamp(at: Vector3, color: Color) -> void:
+	var lamp := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.42, 0.13, 0.07) * body_scale
+	lamp.mesh = mesh
+	lamp.position = at
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.emission_enabled = true
+	material.emission = color * 0.45
+	lamp.material_override = material
+	add_child(lamp)
 
 func set_touch_input(value: Vector2) -> void:
 	touch_input = value.limit_length(1.0)
@@ -72,12 +130,10 @@ func _physics_process(delta: float) -> void:
 	steering += Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
 	throttle = clampf(throttle, -1.0, 1.0)
 	steering = clampf(steering, -1.0, 1.0)
-
 	if absf(throttle) > 0.05:
-		current_speed = move_toward(current_speed, throttle * MAX_SPEED, ACCELERATION * delta)
+		current_speed = move_toward(current_speed, throttle * max_speed, ACCELERATION * delta)
 	else:
 		current_speed = move_toward(current_speed, 0.0, BRAKING * delta)
-
 	if absf(current_speed) > 0.35:
 		rotate_y(-steering * delta * 1.5 * signf(current_speed))
 		var forward := -global_transform.basis.z
@@ -86,6 +142,5 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, BRAKING * delta)
 		velocity.z = move_toward(velocity.z, 0.0, BRAKING * delta)
-
 	velocity.y = -0.25
 	move_and_slide()

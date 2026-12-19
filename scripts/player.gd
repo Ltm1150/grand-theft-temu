@@ -30,10 +30,12 @@ func _ready() -> void:
 	add_child(collision)
 
 	camera_pivot = Node3D.new()
+	camera_pivot.name = "CameraPivot"
 	camera_pivot.position.y = 1.5
 	add_child(camera_pivot)
 
 	camera = Camera3D.new()
+	camera.name = "Camera3D"
 	camera.position = Vector3(0.0, 2.0, 6.2)
 	camera.look_at(Vector3(0.0, 1.0, 0.0))
 	camera.current = true

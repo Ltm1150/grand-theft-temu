@@ -2,9 +2,12 @@ extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const CAR_SCRIPT = preload("res://scripts/car.gd")
+const JOYSTICK_SCRIPT = preload("res://scripts/virtual_joystick.gd")
 
 var player: CharacterBody3D
 var car: CharacterBody3D
+var cars: Array[CharacterBody3D] = []
+var joystick: Control
 var hud: CanvasLayer
 var status_label: Label
 var driving := false
@@ -142,10 +145,35 @@ func _create_player() -> void:
 	add_child(player)
 
 func _create_car() -> void:
-	car = CharacterBody3D.new()
-	car.set_script(CAR_SCRIPT)
-	car.position = Vector3(5.0, 0.8, 8.0)
-	add_child(car)
+	car = _spawn_car(Vector3(5.0, 0.8, 8.0), "SPORT", Color(0.72, 0.035, 0.025), 1.0, 34.0, true)
+	_spawn_car(Vector3(-7.0, 0.8, 8.0), "GT", Color(0.06, 0.16, 0.72), 1.08, 31.0, false)
+	_spawn_car(Vector3(9.0, 0.8, -8.0), "MUSCLE", Color(0.78, 0.48, 0.035), 1.12, 29.0, false)
+	_spawn_car(Vector3(-9.0, 0.8, -8.0), "HYPER", Color(0.12, 0.52, 0.34), 0.92, 39.0, false)
+	_spawn_car(Vector3(18.0, 0.8, 8.0), "RALLY", Color(0.78, 0.78, 0.82), 1.05, 32.0, false)
+	_spawn_car(Vector3(-18.0, 0.8, 8.0), "LUXE", Color(0.16, 0.17, 0.2), 1.14, 27.0, false)
+
+func _spawn_car(at: Vector3, model: String, paint: Color, scale: float, speed: float, usable: bool) -> CharacterBody3D:
+	var vehicle := CharacterBody3D.new()
+	vehicle.set_script(CAR_SCRIPT)
+	vehicle.set("model_name", model)
+	vehicle.set("paint_color", paint)
+	vehicle.set("body_scale", scale)
+	vehicle.set("max_speed", speed)
+	vehicle.set("driveable", usable)
+	vehicle.position = at
+	add_child(vehicle)
+	cars.append(vehicle)
+	return vehicle
+
+func _nearest_car() -> CharacterBody3D:
+	var nearest: CharacterBody3D = null
+	var best_distance := 999999.0
+	for vehicle in cars:
+		var distance := player.global_position.distance_to(vehicle.global_position)
+		if distance < best_distance:
+			best_distance = distance
+			nearest = vehicle
+	return nearest
 
 func _create_hud() -> void:
 	hud = CanvasLayer.new()
@@ -175,10 +203,13 @@ func _create_hud() -> void:
 	status_label.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0))
 	labels.add_child(status_label)
 
-	_add_control_button("▲", Vector2(76.0, -1.0), Vector2(58.0, 58.0), "forward", false)
-	_add_control_button("◀", Vector2(12.0, 62.0), Vector2(58.0, 58.0), "left", false)
-	_add_control_button("▼", Vector2(76.0, 62.0), Vector2(58.0, 58.0), "back", false)
-	_add_control_button("▶", Vector2(140.0, 62.0), Vector2(58.0, 58.0), "right", false)
+	joystick = Control.new()
+	joystick.set_script(JOYSTICK_SCRIPT)
+	joystick.position = Vector2(24.0, get_viewport().get_visible_rect().size.y - 190.0)
+	joystick.size = Vector2(156.0, 156.0)
+	joystick.z_index = 20
+	joystick.vector_changed.connect(func(value: Vector2): touch_move = value)
+	hud.add_child(joystick)
 	_add_control_button("VUUR", Vector2(-150.0, -190.0), Vector2(132.0, 44.0), "fire", true)
 	_add_control_button("ACTIE", Vector2(-150.0, -138.0), Vector2(132.0, 48.0), "interact", true)
 	_add_control_button("MISSIE", Vector2(-150.0, -84.0), Vector2(132.0, 44.0), "mission", true)
@@ -248,9 +279,11 @@ func _refresh_touch_input() -> void:
 
 func _toggle_vehicle() -> void:
 	if not driving:
-		if player.global_position.distance_to(car.global_position) > 5.0:
-			status_label.text = "LOOP NAAR DE RODE AUTO"
+		var nearby := _nearest_car()
+		if nearby == null or player.global_position.distance_to(nearby.global_position) > 5.0:
+			status_label.text = "LOOP NAAR EEN AUTO"
 			return
+		car = nearby
 		driving = true
 		player.visible = false
 		player.set_physics_process(false)
@@ -361,9 +394,11 @@ func _create_mission_marker() -> void:
 	add_child(marker_text)
 
 func _interact_world() -> void:
-	if not driving and player.global_position.distance_to(car.global_position) <= 5.0:
-		_toggle_vehicle()
-		return
+	if not driving:
+		var nearby := _nearest_car()
+		if nearby != null and player.global_position.distance_to(nearby.global_position) <= 5.0:
+			_toggle_vehicle()
+			return
 	if driving:
 		_toggle_vehicle()
 		return

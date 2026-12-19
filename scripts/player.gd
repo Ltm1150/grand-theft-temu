@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 const WALK_SPEED := 7.0
+const TURN_SPEED := 2.5
 const GRAVITY := 24.0
 
 var touch_input := Vector2.ZERO
@@ -107,7 +108,14 @@ func _physics_process(delta: float) -> void:
 	input_dir.y += Input.get_action_strength("move_back") - Input.get_action_strength("move_forward")
 	input_dir = input_dir.limit_length(1.0)
 
-	var direction := (global_transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
+	# Horizontal joystick movement turns the character and the attached camera.
+	if absf(input_dir.x) > 0.08:
+		rotate_y(-input_dir.x * TURN_SPEED * delta)
+
+	# Vertical joystick movement walks forward/backward in the direction the character faces.
+	var forward_amount := -input_dir.y
+	var forward := -global_transform.basis.z
+	var direction := forward * forward_amount
 	velocity.x = direction.x * WALK_SPEED
 	velocity.z = direction.z * WALK_SPEED
 
@@ -115,9 +123,5 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= GRAVITY * delta
 	else:
 		velocity.y = -0.2
-
-	if direction.length_squared() > 0.01:
-		var target_yaw := atan2(-direction.x, -direction.z)
-		rotation.y = lerp_angle(rotation.y, target_yaw, delta * 8.0)
 
 	move_and_slide()

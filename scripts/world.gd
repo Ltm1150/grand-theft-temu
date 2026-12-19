@@ -20,11 +20,14 @@ var mission_marker: MeshInstance3D
 var shop_cooldown := 0.0
 var weapon_equipped := false
 var game_info: Label
+var weapon_model: Node3D
+var fire_cooldown := 0.0
 
 func _ready() -> void:
 	_create_environment()
 	_create_city()
 	_create_player()
+	_create_arcade_weapon()
 	_create_car()
 	_create_shops()
 	_create_citizens()
@@ -176,6 +179,7 @@ func _create_hud() -> void:
 	_add_control_button("◀", Vector2(12.0, 62.0), Vector2(58.0, 58.0), "left", false)
 	_add_control_button("▼", Vector2(76.0, 62.0), Vector2(58.0, 58.0), "back", false)
 	_add_control_button("▶", Vector2(140.0, 62.0), Vector2(58.0, 58.0), "right", false)
+	_add_control_button("VUUR", Vector2(-150.0, -190.0), Vector2(132.0, 44.0), "fire", true)
 	_add_control_button("ACTIE", Vector2(-150.0, -138.0), Vector2(132.0, 48.0), "interact", true)
 	_add_control_button("MISSIE", Vector2(-150.0, -84.0), Vector2(132.0, 44.0), "mission", true)
 	_add_control_button("WAPEN", Vector2(-150.0, -34.0), Vector2(132.0, 44.0), "weapon", true)
@@ -223,7 +227,10 @@ func _button_action(action: String, pressed: bool) -> void:
 		_start_or_finish_mission()
 	elif action == "weapon":
 		weapon_equipped = not weapon_equipped
-		game_info.text = "Arcade-uitrusting: " + ("uitgerust" if weapon_equipped else "opgeborgen")
+		weapon_model.visible = weapon_equipped
+		game_info.text = "Futuristische pulse-tool: " + ("uitgerust" if weapon_equipped else "opgeborgen")
+	elif action == "fire":
+		_fire_arcade_pulse()
 	elif action == "camera" and not driving:
 		player.call("toggle_camera")
 
@@ -261,6 +268,7 @@ func _toggle_vehicle() -> void:
 
 func _process(delta: float) -> void:
 	shop_cooldown = maxf(0.0, shop_cooldown - delta)
+	fire_cooldown = maxf(0.0, fire_cooldown - delta)
 	if mission_marker != null:
 		mission_marker.rotate_y(delta * 0.8)
 	if driving:
@@ -398,3 +406,53 @@ func _start_or_finish_mission() -> void:
 func _update_game_info() -> void:
 	if game_info != null:
 		game_info.text = "GELD: $" + str(cash) + "   POLITIE: " + str(wanted_level) + "/5"
+
+
+func _create_arcade_weapon() -> void:
+	weapon_model = Node3D.new()
+	weapon_model.position = Vector3(0.42, 1.18, -0.48)
+	weapon_model.visible = false
+	player.add_child(weapon_model)
+	var body := MeshInstance3D.new()
+	var body_mesh := BoxMesh.new()
+	body_mesh.size = Vector3(0.18, 0.2, 0.62)
+	body.mesh = body_mesh
+	var body_material := StandardMaterial3D.new()
+	body_material.albedo_color = Color(0.035, 0.12, 0.18)
+	body_material.metallic = 0.55
+	body_material.roughness = 0.28
+	body.material_override = body_material
+	weapon_model.add_child(body)
+	var core := MeshInstance3D.new()
+	var core_mesh := BoxMesh.new()
+	core_mesh.size = Vector3(0.19, 0.06, 0.3)
+	core.mesh = core_mesh
+	core.position.y = 0.11
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(0.05, 0.9, 1.0)
+	glow.emission_enabled = true
+	glow.emission = Color(0.02, 0.65, 1.0)
+	core.material_override = glow
+	weapon_model.add_child(core)
+
+func _fire_arcade_pulse() -> void:
+	if not weapon_equipped or driving or fire_cooldown > 0.0:
+		return
+	fire_cooldown = 0.35
+	var pulse := MeshInstance3D.new()
+	var pulse_mesh := SphereMesh.new()
+	pulse_mesh.radius = 0.16
+	pulse_mesh.height = 0.32
+	pulse.mesh = pulse_mesh
+	var pulse_material := StandardMaterial3D.new()
+	pulse_material.albedo_color = Color(0.1, 0.9, 1.0)
+	pulse_material.emission_enabled = true
+	pulse_material.emission = Color(0.05, 0.65, 1.0)
+	pulse.material_override = pulse_material
+	var camera := player.get_node("CameraPivot/Camera3D") as Camera3D
+	pulse.global_position = camera.global_position + (-camera.global_transform.basis.z * 1.0)
+	add_child(pulse)
+	var destination := pulse.global_position + (-camera.global_transform.basis.z * 28.0)
+	var tween := create_tween()
+	tween.tween_property(pulse, "global_position", destination, 0.28)
+	tween.tween_callback(pulse.queue_free)

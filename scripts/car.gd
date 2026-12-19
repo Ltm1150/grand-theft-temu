@@ -12,9 +12,11 @@ var current_speed := 0.0
 
 func _ready() -> void:
 	var shell := MeshInstance3D.new()
-	var shell_mesh := BoxMesh.new()
-	shell_mesh.size = Vector3(2.0, 0.62, 4.0) * body_scale
+	var shell_mesh := SphereMesh.new()
+	shell_mesh.radius = 1.0
+	shell_mesh.height = 2.0
 	shell.mesh = shell_mesh
+	shell.scale = Vector3(1.0, 0.36, 2.12) * body_scale
 	shell.position.y = 0.72 * body_scale
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = paint_color
@@ -24,18 +26,22 @@ func _ready() -> void:
 	add_child(shell)
 
 	var hood := MeshInstance3D.new()
-	var hood_mesh := BoxMesh.new()
-	hood_mesh.size = Vector3(1.82, 0.18, 1.28) * body_scale
+	var hood_mesh := SphereMesh.new()
+	hood_mesh.radius = 1.0
+	hood_mesh.height = 2.0
 	hood.mesh = hood_mesh
-	hood.position = Vector3(0.0, 1.02, -1.18) * body_scale
+	hood.scale = Vector3(0.91, 0.12, 0.72) * body_scale
+	hood.position = Vector3(0.0, 0.91, -1.18) * body_scale
 	hood.material_override = paint
 	add_child(hood)
 
 	var cabin_mesh := MeshInstance3D.new()
-	var cabin := BoxMesh.new()
-	cabin.size = Vector3(1.48, 0.62, 1.82) * body_scale
+	var cabin := SphereMesh.new()
+	cabin.radius = 1.0
+	cabin.height = 2.0
 	cabin_mesh.mesh = cabin
-	cabin_mesh.position = Vector3(0.0, 1.28, 0.0) * body_scale
+	cabin_mesh.scale = Vector3(0.76, 0.38, 0.95) * body_scale
+	cabin_mesh.position = Vector3(0.0, 1.22, 0.0) * body_scale
 	var glass := StandardMaterial3D.new()
 	glass.albedo_color = Color(0.025, 0.075, 0.105)
 	glass.metallic = 0.45
@@ -44,10 +50,12 @@ func _ready() -> void:
 	add_child(cabin_mesh)
 
 	var roof := MeshInstance3D.new()
-	var roof_mesh := BoxMesh.new()
-	roof_mesh.size = Vector3(1.42, 0.12, 1.2) * body_scale
+	var roof_mesh := SphereMesh.new()
+	roof_mesh.radius = 1.0
+	roof_mesh.height = 2.0
 	roof.mesh = roof_mesh
-	roof.position = Vector3(0.0, 1.62, 0.0) * body_scale
+	roof.scale = Vector3(0.70, 0.07, 0.61) * body_scale
+	roof.position = Vector3(0.0, 1.56, 0.0) * body_scale
 	roof.material_override = paint
 	add_child(roof)
 

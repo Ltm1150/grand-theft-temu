@@ -208,7 +208,7 @@ func _create_hud() -> void:
 	joystick.position = Vector2(24.0, get_viewport().get_visible_rect().size.y - 190.0)
 	joystick.size = Vector2(156.0, 156.0)
 	joystick.z_index = 20
-	joystick.vector_changed.connect(func(value: Vector2): touch_move = value)
+	joystick.connect("vector_changed", func(value: Vector2): touch_move = value)
 	hud.add_child(joystick)
 	_add_control_button("VUUR", Vector2(-150.0, -190.0), Vector2(132.0, 44.0), "fire", true)
 	_add_control_button("ACTIE", Vector2(-150.0, -138.0), Vector2(132.0, 48.0), "interact", true)

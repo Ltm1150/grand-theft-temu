@@ -25,17 +25,46 @@ var weapon_equipped := false
 var game_info: Label
 var weapon_model: Node3D
 var fire_cooldown := 0.0
+var loading_layer: CanvasLayer
+var loading_label: Label
 
 func _ready() -> void:
+	_show_loading_screen()
 	_create_environment()
-	_create_city()
+	await get_tree().process_frame
+	_set_loading_text("STAD AAN HET LADEN...")
+	await _create_city()
+	_set_loading_text("PERSONAGE LADEN...")
 	_create_player()
+	await get_tree().process_frame
 	_create_arcade_weapon()
+	_set_loading_text("VOERTUIGEN LADEN...")
 	_create_car()
+	await get_tree().process_frame
+	_set_loading_text("WINKELS EN MISSIES LADEN...")
 	_create_shops()
 	_create_citizens()
 	_create_mission_marker()
 	_create_hud()
+	loading_layer.queue_free()
+
+func _show_loading_screen() -> void:
+	loading_layer = CanvasLayer.new()
+	loading_layer.layer = 100
+	add_child(loading_layer)
+	var background := ColorRect.new()
+	background.color = Color(0.025, 0.045, 0.07)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	loading_layer.add_child(background)
+	loading_label = Label.new()
+	loading_label.text = "GRAND THEFT TEMU\nWERELD STARTEN..."
+	loading_label.position = Vector2(36.0, 300.0)
+	loading_label.add_theme_color_override("font_color", Color(0.35, 0.9, 1.0))
+	loading_label.add_theme_font_size_override("font_size", 30)
+	loading_layer.add_child(loading_label)
+
+func _set_loading_text(value: String) -> void:
+	loading_label.text = "GRAND THEFT TEMU\n" + value
 
 func _create_environment() -> void:
 	var sun := DirectionalLight3D.new()
@@ -68,6 +97,7 @@ func _create_city() -> void:
 		# Keep road markings sparse to reduce mobile draw calls.
 		_add_box(self, Vector3(offset, 0.075, 0.0), Vector3(0.12, 0.035, 150.0), Color(0.55, 0.53, 0.43), false)
 		_add_box(self, Vector3(0.0, 0.075, offset), Vector3(150.0, 0.035, 0.12), Color(0.55, 0.53, 0.43), false)
+	await get_tree().process_frame
 
 	var building_colors := [Color(0.34, 0.39, 0.43), Color(0.56, 0.43, 0.33), Color(0.27, 0.35, 0.42), Color(0.49, 0.51, 0.52)]
 	var rng := RandomNumberGenerator.new()
@@ -87,6 +117,8 @@ func _create_city() -> void:
 				var wy := float(floor_index) * height / 4.0
 				_add_box(self, Vector3(pos.x, wy, pos.z + depth * 0.5 + 0.07), Vector3(width * 0.72, 1.25, 0.10), Color(0.025, 0.075, 0.105), false)
 			_add_box(self, Vector3(pos.x, 1.25, pos.z + depth * 0.5 + 0.12), Vector3(width * 0.55, 2.2, 0.12), Color(0.035, 0.12, 0.16), false)
+		await get_tree().process_frame
+		_set_loading_text("STAD AAN HET LADEN... " + str(block_x + 3) + "/5")
 
 	_add_box(self, Vector3(48.0, 0.08, 48.0), Vector3(30.0, 0.15, 30.0), Color(0.08, 0.28, 0.16), false)
 	for tree_index in range(4):

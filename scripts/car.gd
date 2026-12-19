@@ -84,6 +84,52 @@ func _ready() -> void:
 		_add_lamp(Vector3(x, 0.78, -2.02) * body_scale, Color(0.78, 0.9, 1.0))
 		_add_lamp(Vector3(x, 0.78, 2.02) * body_scale, Color(0.95, 0.025, 0.015))
 
+	# Front fascia, grille, side skirts, mirrors and rear spoiler.
+	var grille := MeshInstance3D.new()
+	var grille_mesh := BoxMesh.new()
+	grille_mesh.size = Vector3(0.72, 0.22, 0.08) * body_scale
+	grille.mesh = grille_mesh
+	grille.position = Vector3(0.0, 0.69, -2.055) * body_scale
+	var grille_mat := StandardMaterial3D.new()
+	grille_mat.albedo_color = Color(0.008, 0.012, 0.016)
+	grille_mat.metallic = 0.75
+	grille.material_override = grille_mat
+	add_child(grille)
+
+	for side in [-1.0, 1.0]:
+		var mirror := MeshInstance3D.new()
+		var mirror_mesh := SphereMesh.new()
+		mirror_mesh.radius = 0.13 * body_scale
+		mirror_mesh.height = 0.16 * body_scale
+		mirror.mesh = mirror_mesh
+		mirror.scale = Vector3(1.25, 0.7, 0.8)
+		mirror.position = Vector3(side * 0.82, 1.3, -0.62) * body_scale
+		mirror.material_override = paint
+		add_child(mirror)
+		var skirt := MeshInstance3D.new()
+		var skirt_mesh := BoxMesh.new()
+		skirt_mesh.size = Vector3(0.12, 0.2, 2.35) * body_scale
+		skirt.mesh = skirt_mesh
+		skirt.position = Vector3(side * 0.96, 0.48, 0.0) * body_scale
+		skirt.material_override = glass
+		add_child(skirt)
+
+	var rear_spoiler := MeshInstance3D.new()
+	var spoiler_mesh := BoxMesh.new()
+	spoiler_mesh.size = Vector3(1.75, 0.09, 0.32) * body_scale
+	rear_spoiler.mesh = spoiler_mesh
+	rear_spoiler.position = Vector3(0.0, 1.48, 1.78) * body_scale
+	rear_spoiler.material_override = paint
+	add_child(rear_spoiler)
+	for side in [-0.62, 0.62]:
+		var support := MeshInstance3D.new()
+		var support_mesh := BoxMesh.new()
+		support_mesh.size = Vector3(0.07, 0.28, 0.08) * body_scale
+		support.mesh = support_mesh
+		support.position = Vector3(side, 1.32, 1.72) * body_scale
+		support.material_override = glass
+		add_child(support)
+
 	var bumper := MeshInstance3D.new()
 	var bumper_mesh := BoxMesh.new()
 	bumper_mesh.size = Vector3(1.92, 0.16, 0.16) * body_scale

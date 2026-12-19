@@ -92,3 +92,20 @@ jobs:
           name: Grand-Theft-Temu-Android
           path: build/Grand-Theft-Temu.apk
           if-no-files-found: error
+
+  source-zip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+      - name: Create clean source ZIP
+        run: |
+          zip -r Grand-Theft-Temu-Source.zip . \
+            -x ".git/*" ".github/*" ".godot/*" "build/*" "*.import"
+          unzip -t Grand-Theft-Temu-Source.zip
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Grand-Theft-Temu-Source
+          path: Grand-Theft-Temu-Source.zip
+          if-no-files-found: error

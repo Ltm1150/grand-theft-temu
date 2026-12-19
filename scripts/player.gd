@@ -28,8 +28,18 @@ func _ready() -> void:
 	_add_capsule(self, Vector3(0.0, 1.58, 0.0), 0.13, 0.18, skin)
 	_add_sphere(self, Vector3(0.0, 2.02, 0.0), Vector3(0.23, 0.28, 0.22), skin)
 	_add_sphere(self, Vector3(0.0, 2.19, 0.015), Vector3(0.235, 0.13, 0.23), hair_mat)
+	_add_sphere(self, Vector3(-0.235, 2.02, 0.0), Vector3(0.055, 0.085, 0.07), skin)
+	_add_sphere(self, Vector3(0.235, 2.02, 0.0), Vector3(0.055, 0.085, 0.07), skin)
+	_add_sphere(self, Vector3(0.0, 2.01, -0.215), Vector3(0.045, 0.055, 0.06), skin)
+	var eye_mat := _material(Color(0.018, 0.022, 0.028), 0.25)
+	var eye_white := _material(Color(0.92, 0.9, 0.82), 0.3)
+	for eye_x in [-0.085, 0.085]:
+		_add_sphere(self, Vector3(eye_x, 2.055, -0.194), Vector3(0.043, 0.032, 0.025), eye_white)
+		_add_sphere(self, Vector3(eye_x, 2.055, -0.218), Vector3(0.019, 0.023, 0.012), eye_mat)
+		_add_sphere(self, Vector3(eye_x, 2.105, -0.2), Vector3(0.052, 0.018, 0.018), hair_mat)
 	_add_box(self, Vector3(0.0, 2.04, -0.19), Vector3(0.34, 0.16, 0.08), hair_mat)
-	# Jacket seams and belt add definition to the torso.
+	# Layered collar and jacket seams give the torso more definition.
+	_add_box(self, Vector3(0.0, 1.53, -0.19), Vector3(0.38, 0.12, 0.12), Color(0.025, 0.11, 0.17))
 	_add_box(self, Vector3(0.0, 1.02, -0.345), Vector3(0.045, 0.55, 0.025), Color(0.18, 0.27, 0.31))
 	_add_box(self, Vector3(0.0, 0.91, -0.02), Vector3(0.58, 0.07, 0.39), Color(0.12, 0.1, 0.08))
 

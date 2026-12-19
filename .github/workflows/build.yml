@@ -13,27 +13,39 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download project
-        uses: actions/checkout@v4
+      - name: Checkout project
+        uses: actions/checkout@v5
 
-      - name: Export Android APK
-        uses: dulvui/godot-android-export@v4
+      - name: Set up Java
+        uses: actions/setup-java@v5
         with:
-          godot-version: 4.4.1
+          distribution: temurin
+          java-version: '17'
 
-      - name: Find and prepare APK
-        run: |
-          APK=$(find . -type f -name "*.apk" -not -path "./.git/*" | head -n 1)
-          if [ -z "$APK" ]; then
-            echo "Geen APK gevonden!"
-            exit 1
-          fi
-          mkdir -p output
-          cp "$APK" output/Grand-Theft-Temu.apk
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0 cmdline-tools;latest ndk;23.2.8568313 cmake;3.10.2.4988404'
+
+      - name: Prepare export folder
+        run: mkdir -p build
+
+      - name: Export Android APK with Godot
+        uses: firebelley/godot-export@v8.0.0
+        with:
+          godot_executable_download_url: https://downloads.tuxfamily.org/godotengine/4.3/Godot_v4.3-stable_linux.x86_64.zip
+          godot_export_templates_download_url: https://downloads.tuxfamily.org/godotengine/4.3/Godot_v4.3-stable_export_templates.tpz
+          relative_project_path: ./
+          presets_to_export: Android
+          export_debug: true
+          use_preset_export_path: true
+
+      - name: Verify APK
+        run: test -s build/Grand-Theft-Temu.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Grand-Theft-Temu-Android
-          path: output/Grand-Theft-Temu.apk
+          path: build/Grand-Theft-Temu.apk
           if-no-files-found: error

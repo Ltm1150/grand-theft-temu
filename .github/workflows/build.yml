@@ -1,0 +1,39 @@
+name: Build GRAND THEFT TEMU Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Export Android APK
+        uses: dulvui/godot-android-export@v4
+        with:
+          godot-version: 4.4.1
+
+      - name: Find and prepare APK
+        run: |
+          APK=$(find . -type f -name "*.apk" -not -path "./.git/*" | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "Geen APK gevonden!"
+            exit 1
+          fi
+          mkdir -p output
+          cp "$APK" output/Grand-Theft-Temu.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Grand-Theft-Temu-Android
+          path: output/Grand-Theft-Temu.apk
+          if-no-files-found: error

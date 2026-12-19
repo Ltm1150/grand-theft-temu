@@ -13,5 +13,7 @@ jobs:
         with:
           version: 4.3.0
           use-dotnet: false
-      - name: Import and validate project
+      - name: Import project
         run: godot --headless --editor --path . --quit
+      - name: Launch main scene smoke test
+        run: godot --headless --path . --quit-after 5

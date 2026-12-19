@@ -68,13 +68,13 @@ func _create_city() -> void:
 			var depth := rng.randf_range(9.0, 13.0)
 			var center_x := float(block_x) * 32.0 + 16.0
 			var center_z := float(block_z) * 32.0 + 16.0
-			var position := Vector3(
+			var building_position := Vector3(
 				center_x + rng.randf_range(-3.0, 3.0),
 				height * 0.5,
 				center_z + rng.randf_range(-3.0, 3.0)
 			)
 			var color: Color = building_colors[rng.randi_range(0, building_colors.size() - 1)]
-			_add_box(self, position, Vector3(width, height, depth), color, true)
+			_add_box(self, building_position, Vector3(width, height, depth), color, true)
 
 	_add_box(self, Vector3(72.0, 0.08, 72.0), Vector3(42.0, 0.15, 42.0), Color(0.08, 0.31, 0.19), false)
 	for tree_index in range(18):
@@ -201,7 +201,7 @@ func _button_action(action: String, pressed: bool) -> void:
 	if action == "interact":
 		_toggle_vehicle()
 	elif action == "camera" and not driving:
-		player.toggle_camera()
+		player.call("toggle_camera")
 
 func _refresh_touch_input() -> void:
 	touch_move = Vector2.ZERO
@@ -224,14 +224,14 @@ func _toggle_vehicle() -> void:
 		player.visible = false
 		player.set_physics_process(false)
 		car.set_physics_process(true)
-		car.get_node("Camera3D").current = true
+		(car.get_node("Camera3D") as Camera3D).current = true
 		status_label.text = "DOWNTOWN  |  AAN HET RIJDEN"
 	else:
 		driving = false
 		player.global_position = car.global_position + Vector3(2.5, 0.3, 0.0)
 		player.visible = true
 		player.set_physics_process(true)
-		player.camera.current = true
+		(player.get_node("CameraPivot/Camera3D") as Camera3D).current = true
 		car.set_physics_process(false)
 		status_label.text = "DOWNTOWN  |  TE VOET"
 

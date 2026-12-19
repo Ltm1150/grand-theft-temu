@@ -209,6 +209,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		var drag_delta: Vector2 = event.position - last_touch
 		last_touch = event.position
 		if drive_mode:
-			car.rotate_y(-delta.x * 0.004)
+			car.rotate_y(-drag_delta.x * 0.004)
 		else:
 			player.rotate_camera(-drag_delta.x * 0.004, -drag_delta.y * 0.003)

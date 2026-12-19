@@ -59,46 +59,73 @@ func _create_environment() -> void:
 	add_child(world_env)
 
 func _create_city() -> void:
-	_add_box(self, Vector3(0.0, -0.6, 0.0), Vector3(240.0, 1.0, 240.0), Color(0.16, 0.34, 0.19), true)
-
+	# Asphalt streets, sidewalks and lane markings.
+	_add_box(self, Vector3(0.0, -0.65, 0.0), Vector3(260.0, 1.0, 260.0), Color(0.12, 0.25, 0.15), true)
 	for road_index in range(-3, 4):
 		var offset := float(road_index) * 32.0
-		_add_box(self, Vector3(offset, -0.02, 0.0), Vector3(9.0, 0.12, 240.0), Color(0.105, 0.12, 0.14), false)
-		_add_box(self, Vector3(0.0, -0.01, offset), Vector3(240.0, 0.12, 9.0), Color(0.105, 0.12, 0.14), false)
+		_add_box(self, Vector3(offset, -0.02, 0.0), Vector3(10.5, 0.16, 260.0), Color(0.075, 0.085, 0.095), false)
+		_add_box(self, Vector3(0.0, -0.02, offset), Vector3(260.0, 0.16, 10.5), Color(0.075, 0.085, 0.095), false)
+		_add_box(self, Vector3(offset - 6.0, 0.015, 0.0), Vector3(1.0, 0.08, 260.0), Color(0.42, 0.43, 0.4), false)
+		_add_box(self, Vector3(offset + 6.0, 0.015, 0.0), Vector3(1.0, 0.08, 260.0), Color(0.42, 0.43, 0.4), false)
+		_add_box(self, Vector3(0.0, 0.015, offset - 6.0), Vector3(260.0, 0.08, 1.0), Color(0.42, 0.43, 0.4), false)
+		_add_box(self, Vector3(0.0, 0.015, offset + 6.0), Vector3(260.0, 0.08, 1.0), Color(0.42, 0.43, 0.4), false)
+		for dash in range(-12, 13):
+			var mark := float(dash) * 9.0
+			_add_box(self, Vector3(offset, 0.075, mark), Vector3(0.13, 0.035, 3.2), Color(0.88, 0.82, 0.55), false)
+			_add_box(self, Vector3(mark, 0.075, offset), Vector3(3.2, 0.035, 0.13), Color(0.88, 0.82, 0.55), false)
 
 	var building_colors := [
-		Color(0.42, 0.48, 0.55),
-		Color(0.62, 0.48, 0.37),
-		Color(0.35, 0.43, 0.51),
-		Color(0.52, 0.55, 0.58),
-		Color(0.72, 0.62, 0.46)
+		Color(0.34, 0.39, 0.43), Color(0.56, 0.43, 0.33),
+		Color(0.27, 0.35, 0.42), Color(0.49, 0.51, 0.52),
+		Color(0.68, 0.57, 0.42), Color(0.31, 0.38, 0.35)
 	]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 60419
-
 	for block_x in range(-3, 3):
 		for block_z in range(-3, 3):
 			if abs(block_x) <= 1 and abs(block_z) <= 1:
 				continue
-			var height := rng.randf_range(8.0, 28.0)
-			var width := rng.randf_range(9.0, 13.0)
-			var depth := rng.randf_range(9.0, 13.0)
+			var height := rng.randf_range(10.0, 30.0)
+			var width := rng.randf_range(10.0, 14.0)
+			var depth := rng.randf_range(10.0, 14.0)
 			var center_x := float(block_x) * 32.0 + 16.0
 			var center_z := float(block_z) * 32.0 + 16.0
-			var building_position := Vector3(
-				center_x + rng.randf_range(-3.0, 3.0),
-				height * 0.5,
-				center_z + rng.randf_range(-3.0, 3.0)
-			)
-			var color: Color = building_colors[rng.randi_range(0, building_colors.size() - 1)]
-			_add_box(self, building_position, Vector3(width, height, depth), color, true)
+			var pos := Vector3(center_x + rng.randf_range(-2.0, 2.0), height * 0.5, center_z + rng.randf_range(-2.0, 2.0))
+			var facade: Color = building_colors[rng.randi_range(0, building_colors.size() - 1)]
+			_add_box(self, pos, Vector3(width, height, depth), facade, true)
+			_add_box(self, pos + Vector3(0.0, height * 0.5 + 0.12, 0.0), Vector3(width + 0.45, 0.24, depth + 0.45), Color(0.12, 0.14, 0.16), false)
+			# Recessed-looking windows and concrete floor bands.
+			var floors := int(height / 3.2)
+			for floor_index in range(1, floors + 1):
+				var wy := float(floor_index) * 3.0
+				_add_box(self, Vector3(pos.x, wy, pos.z + depth * 0.5 + 0.055), Vector3(width - 0.8, 0.12, 0.12), facade.darkened(0.22), false)
+				for window_index in range(3):
+					var wx := pos.x + (float(window_index) - 1.0) * (width - 1.8) / 3.0
+					_add_box(self, Vector3(wx, wy + 0.95, pos.z + depth * 0.5 + 0.09), Vector3(1.45, 1.75, 0.12), Color(0.025, 0.075, 0.105), false)
+					_add_box(self, Vector3(wx, wy + 0.95, pos.z + depth * 0.5 + 0.17), Vector3(0.055, 1.75, 0.035), Color(0.48, 0.53, 0.55), false)
+					_add_box(self, Vector3(wx, wy + 0.95, pos.z + depth * 0.5 + 0.17), Vector3(1.45, 0.055, 0.035), Color(0.48, 0.53, 0.55), false)
+			# Ground-floor shopfront glass and entrance.
+			_add_box(self, Vector3(pos.x, 1.45, pos.z + depth * 0.5 + 0.12), Vector3(width * 0.62, 2.45, 0.16), Color(0.035, 0.12, 0.16), false)
+			_add_box(self, Vector3(pos.x - width * 0.32, 1.3, pos.z + depth * 0.5 + 0.2), Vector3(0.12, 2.3, 0.08), Color(0.68, 0.72, 0.7), false)
 
-	_add_box(self, Vector3(72.0, 0.08, 72.0), Vector3(42.0, 0.15, 42.0), Color(0.08, 0.31, 0.19), false)
-	for tree_index in range(18):
-		var tree_x := rng.randf_range(54.0, 90.0)
-		var tree_z := rng.randf_range(54.0, 90.0)
-		_add_box(self, Vector3(tree_x, 1.4, tree_z), Vector3(0.6, 2.8, 0.6), Color(0.28, 0.16, 0.08), false)
-		_add_sphere(self, Vector3(tree_x, 3.5, tree_z), 1.8, Color(0.08, 0.34, 0.16))
+	# Small park with paths, landscaped trees and benches.
+	_add_box(self, Vector3(72.0, 0.08, 72.0), Vector3(42.0, 0.15, 42.0), Color(0.08, 0.28, 0.16), false)
+	_add_box(self, Vector3(72.0, 0.17, 72.0), Vector3(5.0, 0.08, 42.0), Color(0.48, 0.43, 0.34), false)
+	_add_box(self, Vector3(72.0, 0.18, 72.0), Vector3(42.0, 0.08, 5.0), Color(0.48, 0.43, 0.34), false)
+	for tree_index in range(22):
+		var tree_x := rng.randf_range(53.0, 91.0)
+		var tree_z := rng.randf_range(53.0, 91.0)
+		_add_box(self, Vector3(tree_x, 1.4, tree_z), Vector3(0.42, 2.8, 0.42), Color(0.22, 0.12, 0.055), false)
+		_add_sphere(self, Vector3(tree_x, 3.5, tree_z), rng.randf_range(1.35, 2.0), Color(0.07, rng.randf_range(0.25, 0.4), 0.12))
+	# Street lamps along the main avenues.
+	for lamp_index in range(-5, 6):
+		var lamp_pos := float(lamp_index) * 22.0
+		_add_box(self, Vector3(7.5, 3.0, lamp_pos), Vector3(0.16, 6.0, 0.16), Color(0.12, 0.14, 0.16), false)
+		_add_box(self, Vector3(6.9, 6.0, lamp_pos), Vector3(1.35, 0.12, 0.42), Color(0.18, 0.2, 0.22), false)
+		_add_box(self, Vector3(6.5, 5.88, lamp_pos), Vector3(0.5, 0.08, 0.28), Color(1.0, 0.82, 0.55), false)
+		_add_box(self, Vector3(lamp_pos, 3.0, 7.5), Vector3(0.16, 6.0, 0.16), Color(0.12, 0.14, 0.16), false)
+		_add_box(self, Vector3(lamp_pos, 6.0, 6.9), Vector3(0.42, 0.12, 1.35), Color(0.18, 0.2, 0.22), false)
+		_add_box(self, Vector3(lamp_pos, 5.88, 6.5), Vector3(0.28, 0.08, 0.5), Color(1.0, 0.82, 0.55), false)
 
 func _add_box(parent: Node3D, position: Vector3, size: Vector3, color: Color, solid: bool) -> void:
 	var body: Node3D

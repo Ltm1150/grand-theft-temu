@@ -60,6 +60,18 @@ jobs:
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
 
+      - name: Configure Android signing preset
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p = Path("export_presets.cfg")
+          s = p.read_text()
+          s = s.replace('package/keystore/debug="$GODOT_ANDROID_KEYSTORE_DEBUG_PATH"', 'package/keystore/debug="' + os.environ["GODOT_ANDROID_KEYSTORE_DEBUG_PATH"] + '"')
+          p.write_text(s)
+          PY
+
       - name: Import project
         run: '"$GODOT_BIN" --headless --editor --path . --quit'
 

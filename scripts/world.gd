@@ -142,7 +142,7 @@ func _add_sphere(parent: Node3D, position: Vector3, radius: float, color: Color)
 func _create_player() -> void:
 	player = CharacterBody3D.new()
 	player.set_script(PLAYER_SCRIPT)
-	player.position = Vector3(0.0, 1.2, 8.0)
+	player.position = Vector3(0.0, -0.18, 8.0)
 	add_child(player)
 
 func _create_car() -> void:
@@ -211,6 +211,10 @@ func _create_hud() -> void:
 	_add_control_button("MISSIE", Vector2(-150.0, -84.0), Vector2(132.0, 44.0), "mission", true)
 	_add_control_button("WAPEN", Vector2(-150.0, -34.0), Vector2(132.0, 44.0), "weapon", true)
 	_add_control_button("CAMERA", Vector2(-150.0, 16.0), Vector2(132.0, 42.0), "camera", true)
+	_add_move_button("▲", "forward", Vector2(430.0, get_viewport().get_visible_rect().size.y - 178.0))
+	_add_move_button("◀", "left", Vector2(360.0, get_viewport().get_visible_rect().size.y - 108.0))
+	_add_move_button("▼", "back", Vector2(430.0, get_viewport().get_visible_rect().size.y - 38.0))
+	_add_move_button("▶", "right", Vector2(500.0, get_viewport().get_visible_rect().size.y - 108.0))
 	game_info = Label.new()
 	game_info.position = Vector2(16.0, 100.0)
 	game_info.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
@@ -240,6 +244,23 @@ func _add_control_button(caption: String, offset: Vector2, button_size: Vector2,
 	button.button_up.connect(func(): _button_action(action, false))
 	hud.add_child(button)
 
+func _add_move_button(caption: String, action: String, at: Vector2) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.position = at
+	button.custom_minimum_size = Vector2(62.0, 62.0)
+	button.add_theme_font_size_override("font_size", 25)
+	button.add_theme_color_override("font_color", Color(0.82, 0.96, 1.0))
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.015, 0.07, 0.12, 0.82)
+	style.border_color = Color(0.12, 0.75, 0.95, 0.9)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(14)
+	button.add_theme_stylebox_override("normal", style)
+	button.button_down.connect(func(): _button_action(action, true))
+	button.button_up.connect(func(): _button_action(action, false))
+	hud.add_child(button)
+
 func _button_action(action: String, pressed: bool) -> void:
 	if held_buttons.has(action):
 		held_buttons[action] = pressed
@@ -248,7 +269,12 @@ func _button_action(action: String, pressed: bool) -> void:
 
 	if not pressed:
 		return
-	if action == "interact":
+	if action == "fire":
+		if not weapon_equipped:
+			weapon_equipped = true
+			weapon_model.visible = true
+		_fire_arcade_pulse()
+	elif action == "interact":
 		_interact_world()
 	elif action == "mission":
 		_start_or_finish_mission()
@@ -256,8 +282,6 @@ func _button_action(action: String, pressed: bool) -> void:
 		weapon_equipped = not weapon_equipped
 		weapon_model.visible = weapon_equipped
 		game_info.text = "Futuristische pulse-tool: " + ("uitgerust" if weapon_equipped else "opgeborgen")
-	elif action == "fire":
-		_fire_arcade_pulse()
 	elif action == "camera" and not driving:
 		player.call("toggle_camera")
 

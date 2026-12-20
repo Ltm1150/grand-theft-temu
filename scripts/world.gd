@@ -89,17 +89,102 @@ func _create_environment() -> void:
 	add_child(world_env)
 
 func _create_city() -> void:
-	# Ultra-light startup scene for Android: a small playable test area.
-	_add_box(self, Vector3(0.0, -0.65, 0.0), Vector3(72.0, 1.0, 72.0), Color(0.12, 0.25, 0.15), true)
-	_add_box(self, Vector3(0.0, -0.02, 0.0), Vector3(8.0, 0.16, 72.0), Color(0.075, 0.085, 0.095), false)
-	_add_box(self, Vector3(0.0, -0.02, 0.0), Vector3(72.0, 0.16, 8.0), Color(0.075, 0.085, 0.095), false)
-	_add_box(self, Vector3(0.0, 0.075, 0.0), Vector3(0.12, 0.035, 66.0), Color(0.55, 0.53, 0.43), false)
-	_add_box(self, Vector3(0.0, 0.075, 0.0), Vector3(66.0, 0.035, 0.12), Color(0.55, 0.53, 0.43), false)
-	# Four simple landmarks; detailed buildings are added only after startup is stable.
-	_add_box(self, Vector3(-23.0, 3.0, -23.0), Vector3(10.0, 6.0, 10.0), Color(0.34, 0.39, 0.43), false)
-	_add_box(self, Vector3(23.0, 4.0, -23.0), Vector3(11.0, 8.0, 10.0), Color(0.56, 0.43, 0.33), false)
-	_add_box(self, Vector3(-23.0, 3.5, 23.0), Vector3(10.0, 7.0, 11.0), Color(0.27, 0.35, 0.42), false)
-	_add_box(self, Vector3(23.0, 4.5, 23.0), Vector3(11.0, 9.0, 10.0), Color(0.49, 0.51, 0.52), false)
+	# Compact downtown district with streets, sidewalks, storefronts and varied buildings.
+	_add_box(self, Vector3(0.0, -0.65, 0.0), Vector3(120.0, 1.0, 120.0), Color(0.16, 0.25, 0.17), true)
+	# Main roads and side streets.
+	_add_box(self, Vector3(0.0, -0.02, 0.0), Vector3(12.0, 0.16, 120.0), Color(0.055, 0.062, 0.07), false)
+	_add_box(self, Vector3(0.0, -0.02, 0.0), Vector3(120.0, 0.16, 12.0), Color(0.055, 0.062, 0.07), false)
+	for lane_x in [-2.7, 2.7]:
+		_add_box(self, Vector3(lane_x, 0.075, 0.0), Vector3(0.13, 0.025, 112.0), Color(0.86, 0.78, 0.52), false)
+	for lane_z in [-2.7, 2.7]:
+		_add_box(self, Vector3(0.0, 0.075, lane_z), Vector3(112.0, 0.025, 0.13), Color(0.86, 0.78, 0.52), false)
+	# Sidewalks frame the central crossroads.
+	for side in [-1.0, 1.0]:
+		_add_box(self, Vector3(side * 8.3, 0.015, 0.0), Vector3(3.2, 0.22, 120.0), Color(0.34, 0.35, 0.34), false)
+		_add_box(self, Vector3(0.0, 0.015, side * 8.3), Vector3(120.0, 0.22, 3.2), Color(0.34, 0.35, 0.34), false)
+	# Different building heights and palettes create a small downtown skyline.
+	var blocks := [
+		[Vector3(-25.0, 0.0, -25.0), Vector3(15.0, 13.0, 15.0), Color(0.30, 0.37, 0.43)],
+		[Vector3(25.0, 0.0, -25.0), Vector3(17.0, 19.0, 15.0), Color(0.48, 0.40, 0.33)],
+		[Vector3(-25.0, 0.0, 25.0), Vector3(16.0, 10.0, 17.0), Color(0.25, 0.34, 0.39)],
+		[Vector3(25.0, 0.0, 25.0), Vector3(18.0, 15.0, 17.0), Color(0.40, 0.43, 0.45)],
+		[Vector3(-47.0, 0.0, -25.0), Vector3(13.0, 8.0, 18.0), Color(0.43, 0.34, 0.28)],
+		[Vector3(47.0, 0.0, -25.0), Vector3(13.0, 12.0, 18.0), Color(0.32, 0.39, 0.42)],
+		[Vector3(-47.0, 0.0, 25.0), Vector3(13.0, 11.0, 18.0), Color(0.39, 0.40, 0.36)],
+		[Vector3(47.0, 0.0, 25.0), Vector3(13.0, 9.0, 18.0), Color(0.46, 0.35, 0.31)]
+	]
+	for block in blocks:
+		_create_building(block[0], block[1], block[2])
+		await get_tree().process_frame
+	# Street lamps and trees along the pavements.
+	for z in range(-48, 55, 16):
+		_create_streetlamp(Vector3(-10.2, 0.0, float(z)))
+		_create_streetlamp(Vector3(10.2, 0.0, float(z)))
+	for z in [-42.0, -25.0, 25.0, 42.0]:
+		_create_tree(Vector3(-12.0, 0.0, z))
+		_create_tree(Vector3(12.0, 0.0, z))
+	for x in [-42.0, -25.0, 25.0, 42.0]:
+		_create_tree(Vector3(x, 0.0, -12.0))
+		_create_tree(Vector3(x, 0.0, 12.0))
+
+func _create_building(at: Vector3, dimensions: Vector3, tint: Color) -> void:
+	var root := Node3D.new()
+	root.position = at
+	add_child(root)
+	var height := dimensions.y
+	_add_box(root, Vector3(0.0, height * 0.5, 0.0), dimensions, tint, true)
+	# Roof cap and a darker ground-floor shopfront.
+	_add_box(root, Vector3(0.0, height + 0.22, 0.0), Vector3(dimensions.x + 0.5, 0.44, dimensions.z + 0.5), Color(0.16, 0.19, 0.22), false)
+	_add_box(root, Vector3(0.0, 1.65, dimensions.z * 0.5 + 0.07), Vector3(dimensions.x * 0.82, 2.8, 0.16), Color(0.035, 0.085, 0.11), false)
+	_add_box(root, Vector3(0.0, 3.25, dimensions.z * 0.5 + 0.16), Vector3(dimensions.x * 0.88, 0.42, 0.12), Color(0.12, 0.48, 0.62), false)
+	# Repeated inset-looking windows, kept modest for mobile performance.
+	var floors := maxi(1, int(height / 3.2))
+	for floor_index in range(1, floors + 1):
+		var y := 2.6 + float(floor_index - 1) * 3.0
+		if y > height - 0.8:
+			continue
+		for side_x in [-1.0, 1.0]:
+			var window := MeshInstance3D.new()
+			var pane := BoxMesh.new()
+			pane.size = Vector3(1.45, 1.55, 0.09)
+			window.mesh = pane
+			window.position = Vector3(side_x * dimensions.x * 0.25, y, dimensions.z * 0.5 + 0.09)
+			var glass_mat := StandardMaterial3D.new()
+			glass_mat.albedo_color = Color(0.045, 0.14, 0.19)
+			glass_mat.metallic = 0.35
+			glass_mat.roughness = 0.2
+			window.material_override = glass_mat
+			root.add_child(window)
+	# Side wall panels add shape so buildings aren't plain cubes.
+	_add_box(root, Vector3(dimensions.x * 0.5 + 0.08, height * 0.55, 0.0), Vector3(0.16, height * 0.78, dimensions.z * 0.72), tint.darkened(0.18), false)
+
+func _create_streetlamp(at: Vector3) -> void:
+	var root := Node3D.new()
+	root.position = at
+	add_child(root)
+	_add_box(root, Vector3(0.0, 2.4, 0.0), Vector3(0.12, 4.8, 0.12), Color(0.055, 0.065, 0.075), false)
+	_add_box(root, Vector3(0.45, 4.65, 0.0), Vector3(0.95, 0.1, 0.12), Color(0.055, 0.065, 0.075), false)
+	var lamp := MeshInstance3D.new()
+	var globe := SphereMesh.new()
+	globe.radius = 0.2
+	globe.height = 0.4
+	lamp.mesh = globe
+	lamp.position = Vector3(0.85, 4.55, 0.0)
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(0.95, 0.82, 0.52)
+	glow.emission_enabled = true
+	glow.emission = Color(0.55, 0.38, 0.16)
+	lamp.material_override = glow
+	root.add_child(lamp)
+
+func _create_tree(at: Vector3) -> void:
+	var root := Node3D.new()
+	root.position = at
+	add_child(root)
+	_add_box(root, Vector3(0.0, 1.2, 0.0), Vector3(0.42, 2.4, 0.42), Color(0.22, 0.13, 0.075), false)
+	_add_sphere(root, Vector3(0.0, 3.0, 0.0), 1.55, Color(0.12, 0.32, 0.17))
+	_add_sphere(root, Vector3(0.75, 2.7, 0.2), 0.95, Color(0.16, 0.38, 0.2))
+	_add_sphere(root, Vector3(-0.7, 2.65, -0.25), 0.9, Color(0.1, 0.28, 0.15))
 
 func _add_box(parent: Node3D, position: Vector3, size: Vector3, color: Color, solid: bool) -> void:
 	var body: Node3D
@@ -204,7 +289,8 @@ func _create_hud() -> void:
 	joystick.position = Vector2(24.0, get_viewport().get_visible_rect().size.y - 190.0)
 	joystick.size = Vector2(156.0, 156.0)
 	joystick.z_index = 20
-	joystick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	joystick.mouse_filter = Control.MOUSE_FILTER_STOP
+	joystick.vector_changed.connect(func(value: Vector2): touch_move = value)
 	hud.add_child(joystick)
 	_add_control_button("VUUR", Vector2(-150.0, -190.0), Vector2(132.0, 44.0), "fire", true)
 	_add_control_button("ACTIE", Vector2(-150.0, -138.0), Vector2(132.0, 48.0), "interact", true)

@@ -416,36 +416,23 @@ func _process(delta: float) -> void:
 		player.set_touch_input(touch_move)
 
 func _input(event: InputEvent) -> void:
-	var viewport_size := get_viewport().get_visible_rect().size
-	var stick_center := Vector2(102.0, viewport_size.y - 112.0)
+	# The virtual joystick owns movement input. Only track a second finger
+	# on the right half of the screen for camera look, so touch events are
+	# never calculated twice or allowed to overwrite the joystick vector.
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			if event.position.x < viewport_size.x * 0.48 and event.position.y > viewport_size.y * 0.48 and move_finger == -1:
-				move_finger = event.index
-				_update_move_from_screen(event.position, stick_center)
-			elif event.position.x > viewport_size.x * 0.48 and look_finger == -1:
+			if event.position.x > get_viewport().get_visible_rect().size.x * 0.52 and look_finger == -1:
 				look_finger = event.index
 				last_touch = event.position
-		else:
-			if event.index == move_finger:
-				move_finger = -1
-				touch_move = Vector2.ZERO
-			if event.index == look_finger:
-				look_finger = -1
-	elif event is InputEventScreenDrag:
-		if event.index == move_finger:
-			_update_move_from_screen(event.position, stick_center)
 		elif event.index == look_finger:
-			var drag_delta: Vector2 = event.position - last_touch
-			last_touch = event.position
-			if driving:
-				car.rotate_y(-drag_delta.x * 0.004)
-			else:
-				player.rotate_camera(-drag_delta.x * 0.004, -drag_delta.y * 0.003)
-
-func _update_move_from_screen(screen_pos: Vector2, stick_center: Vector2) -> void:
-	var offset := (screen_pos - stick_center) / 58.0
-	touch_move = offset.limit_length(1.0)
+			look_finger = -1
+	elif event is InputEventScreenDrag and event.index == look_finger:
+		var drag_delta: Vector2 = event.position - last_touch
+		last_touch = event.position
+		if driving:
+			car.rotate_y(-drag_delta.x * 0.004)
+		else:
+			player.rotate_camera(-drag_delta.x * 0.004, -drag_delta.y * 0.003)
 
 
 func _create_shops() -> void:

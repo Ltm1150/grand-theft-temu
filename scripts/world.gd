@@ -14,6 +14,7 @@ var driving := false
 var touch_move := Vector2.ZERO
 var held_buttons := {"forward": false, "back": false, "left": false, "right": false}
 var look_finger := -1
+var move_finger := -1
 var last_touch := Vector2.ZERO
 var cash := 500
 var wanted_level := 0
@@ -203,7 +204,7 @@ func _create_hud() -> void:
 	joystick.position = Vector2(24.0, get_viewport().get_visible_rect().size.y - 190.0)
 	joystick.size = Vector2(156.0, 156.0)
 	joystick.z_index = 20
-	joystick.connect("vector_changed", func(value: Vector2): touch_move = value)
+	joystick.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(joystick)
 	_add_control_button("VUUR", Vector2(-150.0, -190.0), Vector2(132.0, 44.0), "fire", true)
 	_add_control_button("ACTIE", Vector2(-150.0, -138.0), Vector2(132.0, 48.0), "interact", true)
@@ -304,20 +305,37 @@ func _process(delta: float) -> void:
 	else:
 		player.set_touch_input(touch_move)
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
+	var viewport_size := get_viewport().get_visible_rect().size
+	var stick_center := Vector2(102.0, viewport_size.y - 112.0)
 	if event is InputEventScreenTouch:
-		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.35:
-			look_finger = event.index
-			last_touch = event.position
-		elif not event.pressed and event.index == look_finger:
-			look_finger = -1
-	elif event is InputEventScreenDrag and event.index == look_finger:
-		var drag_delta: Vector2 = event.position - last_touch
-		last_touch = event.position
-		if driving:
-			car.rotate_y(-drag_delta.x * 0.004)
+		if event.pressed:
+			if event.position.x < viewport_size.x * 0.48 and event.position.y > viewport_size.y * 0.48 and move_finger == -1:
+				move_finger = event.index
+				_update_move_from_screen(event.position, stick_center)
+			elif event.position.x > viewport_size.x * 0.48 and look_finger == -1:
+				look_finger = event.index
+				last_touch = event.position
 		else:
-			player.rotate_camera(-drag_delta.x * 0.004, -drag_delta.y * 0.003)
+			if event.index == move_finger:
+				move_finger = -1
+				touch_move = Vector2.ZERO
+			if event.index == look_finger:
+				look_finger = -1
+	elif event is InputEventScreenDrag:
+		if event.index == move_finger:
+			_update_move_from_screen(event.position, stick_center)
+		elif event.index == look_finger:
+			var drag_delta: Vector2 = event.position - last_touch
+			last_touch = event.position
+			if driving:
+				car.rotate_y(-drag_delta.x * 0.004)
+			else:
+				player.rotate_camera(-drag_delta.x * 0.004, -drag_delta.y * 0.003)
+
+func _update_move_from_screen(screen_pos: Vector2, stick_center: Vector2) -> void:
+	var offset := (screen_pos - stick_center) / 58.0
+	touch_move = offset.limit_length(1.0)
 
 
 func _create_shops() -> void:

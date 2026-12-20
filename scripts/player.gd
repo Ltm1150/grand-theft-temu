@@ -68,6 +68,8 @@ func _ready() -> void:
 	camera.name = "Camera3D"
 	camera.position = Vector3(0.0, 2.2, 6.8)
 	camera.fov = 72.0
+	camera.near = 0.05
+	camera.far = 1200.0
 	camera.look_at(Vector3(0.0, 1.0, 0.0))
 	camera.current = true
 	camera_pivot.add_child(camera)
